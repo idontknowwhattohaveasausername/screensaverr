@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { overflow: hidden; background: #000; font-family: 'Segoe UI', sans-serif; }
+  video {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: 1;
+  }
+  #clock {
+    position: fixed;
+    bottom: 8%;
+    left: 6%;
+    z-index: 2;
+    color: #ffffff;
+    font-size: 6vw;
+    font-weight: 300;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+  <video src="bg.mp4" autoplay loop muted playsinline></video>
+  <div id="clock"></div>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
