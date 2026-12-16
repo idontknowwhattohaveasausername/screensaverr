@@ -26,6 +26,15 @@
     text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
     letter-spacing: 2px;
     white-space: nowrap;
+    opacity: 0;
+    animation: clockFade 60s linear infinite;
+  }
+
+  @keyframes clockFade {
+    0%      { opacity: 0; }
+    33.33%  { opacity: 1; }
+    66.67%  { opacity: 1; }
+    100%    { opacity: 0; }
   }
 </style>
 </head>
