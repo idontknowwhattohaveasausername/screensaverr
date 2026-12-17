@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { overflow: hidden; background: #000; font-family: 'Segoe UI', sans-serif; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Segoe UI', sans-serif; }
   video {
     position: fixed;
     inset: 0;
@@ -16,16 +16,20 @@
   #clock {
     position: fixed;
     bottom: 1%;
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
+    width: 100%;
+    text-align: center;
     line-height: 1;
     z-index: 2;
     color: #ffffff;
     font-size: 7vw;
     font-weight: 300;
+    font-variant-numeric: tabular-nums;
     text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
     letter-spacing: 2px;
     white-space: nowrap;
+    pointer-events: none;
     opacity: 0;
     animation: clockFade 60s linear infinite;
   }
@@ -39,19 +43,51 @@
 </style>
 </head>
 <body>
-  <video src="bg.mp4" autoplay loop muted playsinline></video>
+  <video id="bgVideo" src="bg.mp4" autoplay loop muted playsinline preload="auto"></video>
   <div id="clock"></div>
 
   <script>
+    const vid = document.getElementById('bgVideo');
+    vid.muted = true;
+
+    function ensurePlaying() {
+      if (vid.paused || vid.ended) {
+        vid.play().catch(() => {});
+      }
+    }
+
+    vid.addEventListener('ended', () => {
+      vid.currentTime = 0;
+      ensurePlaying();
+    });
+
+    vid.addEventListener('stalled', ensurePlaying);
+    vid.addEventListener('pause', ensurePlaying);
+    setInterval(ensurePlaying, 2000);
+
+    const params = new URLSearchParams(window.location.search);
+    const testHour = params.get('test');
+    const clockEl = document.getElementById('clock');
+
     function updateClock() {
-      const now = new Date();
-      document.getElementById('clock').textContent = now.toLocaleTimeString([], {
-        hour: '2-digit',
+      const now = testHour
+        ? new Date(2026, 11, 17, parseInt(testHour, 10), 5)
+        : new Date();
+
+      clockEl.textContent = now.toLocaleTimeString([], {
+        hour: 'numeric',
         minute: '2-digit'
       });
     }
-    updateClock();
-    setInterval(updateClock, 1000);
+
+    if (testHour) {
+      clockEl.style.animation = 'none';
+      clockEl.style.opacity = '1';
+      updateClock();
+    } else {
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
   </script>
 </body>
 </html>
